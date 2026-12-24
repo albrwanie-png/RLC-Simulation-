@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكاة دائرة RLC على التوالي</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--cyan:#0891b2;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:22px 18px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(21px,4vw,30px)}header p{margin:0;color:#dbeafe}
+main{max-width:1050px;margin:22px auto;padding:0 14px}
+.tabs{display:flex;gap:10px;margin-bottom:16px}.tab{flex:1;border:0;border-radius:12px;padding:14px;background:#e2e8f0;color:#334155;font-size:16px;font-weight:bold;cursor:pointer}.tab.active{background:var(--blue);color:white}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 24px #0f172a0b}.panel.active{display:block}
+h2{margin:0 0 8px;color:var(--navy)}.sub{color:var(--muted);margin:0 0 18px;line-height:1.7}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+svg{width:100%;height:auto;display:block}.wire{stroke:#334155;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}.component{stroke:#2563eb;stroke-width:4;fill:#eff6ff}.label{font-size:17px;fill:#172554;font-weight:bold}.small{font-size:13px;fill:#475569}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:13px}.control{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:bold;margin-bottom:9px}.control input{width:100%;accent-color:var(--blue)}.value{color:var(--blue);direction:ltr;white-space:nowrap}
+.note{background:#eff6ff;border-right:4px solid var(--blue);padding:12px;border-radius:8px;line-height:1.7;margin-top:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:13px;padding:16px;text-align:center}.metric span{display:block;color:var(--muted);font-size:14px;margin-bottom:9px}.metric strong{font-size:clamp(21px,3vw,29px);color:var(--navy);direction:ltr;display:block}.metric small{color:var(--muted)}
+.meter{background:#0f172a;color:#86efac;border-radius:12px;padding:16px;text-align:center;font-family:monospace;direction:ltr}.meter b{font-size:30px;display:block;margin:6px}.meter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+canvas{width:100%;height:230px;border:1px solid var(--line);border-radius:12px;background:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.tabs{flex-direction:column}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>محاكاة دائرة RLC على التوالي</h1><p>Series RLC Circuit · مصدر تيار متردد AC</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="one">السلايد 1: الدائرة الكهربائية</button>
+<button class="tab" data-tab="two">السلايد 2: قياس التيار والتردد</button>
+</div>
+<section id="one" class="panel active">
+<h2>الدائرة الكهربائية (Series RLC)</h2>
+<p class="sub">غيّري قيم المقاومة والملف والمكثف وجهد وتردد المصدر، وستتحدث نتائج المحاكاة مباشرة.</p>
+<div class="layout">
+<div class="card">
+<svg viewBox="0 0 650 300" role="img" aria-label="رسم دائرة RLC على التوالي مع مصدر AC">
+<path class="wire" d="M90 145 H170 M250 145 H300 M390 145 H440 M520 145 H565 V245 H90 V145"/>
+<path class="wire" d="M90 145 V105 M90 185 V245"/>
+<circle cx="90" cy="145" r="40" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/>
+<path d="M64 145 q13 -28 26 0 t26 0" fill="none" stroke="#2563eb" stroke-width="3"/>
+<rect class="component" x="170" y="125" width="80" height="40" rx="4"/>
+<path class="wire" d="M300 145 c0 -38 38 -38 38 0 c0 -38 38 -38 38 0"/>
+<path class="wire" d="M440 145 H462 M462 112 V178 M480 112 V178 M480 145 H520"/>
+<text class="label" x="90" y="70" text-anchor="middle">AC</text>
+<text class="label" x="210" y="105" text-anchor="middle">R</text>
+<text class="label" x="338" y="95" text-anchor="middle">L</text>
+<text class="label" x="472" y="95" text-anchor="middle">C</text>
+<text class="small" x="210" y="195" text-anchor="middle">مقاومة</text>
+<text class="small" x="338" y="195" text-anchor="middle">ملف حثّي</text>
+<text class="small" x="472" y="195" text-anchor="middle">مكثّف</text>
+<text class="small" x="90" y="265" text-anchor="middle">مصدر AC</text>
+<text class="small" x="330" y="278" text-anchor="middle">مسار واحد للتيار — جميع العناصر متصلة على التوالي</text>
+</svg>
+<div class="note"><b>مبدأ العمل:</b> يمر التيار نفسه في R وL وC. وتتغير الممانعة الكلية مع التردد، لذلك تتغير قيمة التيار.</div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">إعدادات الدائرة</h3>
+<div class="controls">
+<div class="control"><label>المقاومة R <span class="value" id="rv">100 Ω</span></label><input id="R" type="range" min="10" max="500" value="100" step="5"></div>
+<div class="control"><label>الحث L <span class="value" id="lv">100 mH</span></label><input id="L" type="range" min="10" max="500" value="100" step="5"></div>
+<div class="control"><label>السعة C <span class="value" id="cv">100 µF</span></label><input id="C" type="range" min="10" max="500" value="100" step="5"></div>
+<div class="control"><label>جهد المصدر <span class="value" id="vv">10 V RMS</span></label><input id="V" type="range" min="1" max="30" value="10" step="1"></div>
+<div class="control" style="grid-column:1/-1"><label>تردد المصدر <span class="value" id="fv">50 Hz</span></label><input id="F" type="range" min="1" max="500" value="50" step="1"></div>
+</div>
+</div>
+</div>
+</section>
+<section id="two" class="panel">
+<h2>قياس التيار والتردد</h2>
+<p class="sub">تعرض هذه الصفحة قراءة مقياس التيار والتردد وفق القيم المختارة في السلايد الأول.</p>
+<div class="metrics">
+<div class="metric"><span>التيار الفعّال RMS</span><strong id="current">—</strong><small>أمبير (A)</small></div>
+<div class="metric"><span>تردد المصدر</span><strong id="freq">—</strong><small>هرتز (Hz)</small></div>
+<div class="metric"><span>تردد الرنين</span><strong id="res">—</strong><small>هرتز (Hz)</small></div>
+</div>
+<div class="meter-grid">
+<div class="meter"><span>AMMETER · CURRENT</span><b id="ammeter">0.000 A</b><small>قراءة التيار</small></div>
+<div class="meter"><span>FREQUENCY METER</span><b id="frequencyMeter">0.0 Hz</b><small>قراءة التردد</small></div>
+</div>
+<div class="card" style="margin-top:14px">
+<h3 style="margin-top:0">منحنى التيار مقابل التردد</h3>
+<canvas id="plot" width="900" height="300"></canvas>
+<p class="sub" style="margin:10px 0 0">يوضح المنحنى كيف تتغير شدة التيار عند تغيير تردد مصدر AC، وتظهر علامة عند التردد الحالي.</p>
+</div>
+<div class="note" id="explain">—</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
+ if(b.dataset.tab==='two') drawPlot();
+}));
+const ids=['R','L','C','V','F'];
+function values(){return {R:+$('R').value,L:+$('L').value/1000,C:+$('C').value/1e6,V:+$('V').value,F:+$('F').value};}
+function calculate(f,v=values()){
+ const XL=2*Math.PI*f*v.L, XC=1/(2*Math.PI*f*v.C);
+ const Z=Math.sqrt(v.R*v.R+(XL-XC)**2);
+ return {I:v.V/Z,XL,XC,Z};
+}
+function update(){
+ const v=values();
+ $('rv').textContent=v.R+' Ω';$('lv').textContent=(v.L*1000).toFixed(0)+' mH';
+ $('cv').textContent=(v.C*1e6).toFixed(0)+' µF';$('vv').textContent=v.V+' V RMS';$('fv').textContent=v.F+' Hz';
+ const q=calculate(v.F,v), fr=1/(2*Math.PI*Math.sqrt(v.L*v.C));
+ $('current').textContent=q.I.toFixed(3);$('freq').textContent=v.F.toFixed(1);$('res').textContent=fr.toFixed(1);
+ $('ammeter').textContent=q.I.toFixed(3)+' A';$('frequencyMeter').textContent=v.F.toFixed(1)+' Hz';
+ $('explain').innerHTML=`<b>نتائج الحساب:</b> الممانعة الكلية Z = ${q.Z.toFixed(2)} Ω، والمفاعلة الحثية XL = ${q.XL.toFixed(2)} Ω، والمفاعلة السعوية XC = ${q.XC.toFixed(2)} Ω. ${Math.abs(v.F-fr)<fr*.03?'التردد قريب من تردد الرنين؛ يكون التيار أكبر مقارنةً بالترددات المجاورة.':(v.F<fr?'التردد الحالي أقل من تردد الرنين.':'التردد الحالي أعلى من تردد الرنين.')}`;
+ drawPlot();
+}
+function drawPlot(){
+ const c=$('plot'),ctx=c.getContext('2d'),v=values(),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);const left=65,right=25,top=20,bottom=48,pw=w-left-right,ph=h-top-bottom;
+ ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;
+ for(let i=0;i<=5;i++){let y=top+ph*i/5;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();}
+ for(let i=0;i<=5;i++){let x=left+pw*i/5;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+ph);ctx.stroke();}
+ let maxI=0,points=[];for(let i=0;i<=300;i++){let f=1+499*i/300,I=calculate(f,v).I;points.push({f,I});maxI=Math.max(maxI,I);}
+ maxI=Math.max(maxI,.01)*1.12;
+ ctx.strokeStyle='#2563eb';ctx.lineWidth=3;ctx.beginPath();
+ points.forEach((p,i)=>{let x=left+(p.f-1)/499*pw,y=top+ph-p.I/maxI*ph;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ const now=calculate(v.F,v).I,x=left+(v.F-1)/499*pw,y=top+ph-now/maxI*ph;
+ ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#334155';ctx.font='15px Tahoma';ctx.textAlign='center';ctx.fillText('التردد (Hz)',left+pw/2,h-10);
+ ctx.save();ctx.translate(18,top+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('التيار (A)',0,0);ctx.restore();
+ ctx.textAlign='right';ctx.fillText(maxI.toFixed(2),left-9,top+5);ctx.fillText('0',left-9,top+ph+5);
+ ctx.textAlign='center';ctx.fillText('1',left,top+ph+22);ctx.fillText('500',w-right,top+ph+22);
+}
+ids.forEach(id=>$(id).addEventListener('input',update));update();
+</script>
+</body></html>
